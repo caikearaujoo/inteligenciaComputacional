@@ -5,18 +5,18 @@
 trabalhoFinal/CLAUDE.md
 trabalhoFinal/TrabalhoFinal.md
 desafios/desafio2/desafio2.md
-desafio3/desafio3.md
+desafios/desafio3/desafio3.md
 
-# Logs soltos e saídas de etapas (não são entregáveis; a desafio3/logs/ SIM é, o enunciado pede)
+# Logs soltos e saídas de etapas (não são entregáveis; a desafios/desafio3/logs/ SIM é, o enunciado pede)
 *.log
-desafio3/logs_etapa*.txt
+desafios/desafio3/logs_etapa*.txt
 
 # Intermediário do slide: o slide_html.py o recria a cada execução; o entregável é o slide.pdf
-desafio3/slide.html
+desafios/desafio3/slide.html
 
 # Scripts que reexecutam as etapas do protocolo: não são entregáveis (cada linha do
 # experimentos.csv se reproduz pela coluna `comando`)
-desafio3/etapa*
+desafios/desafio3/etapa*
 
 # Dataset (baixado localmente, não versionar)
 trabalhoFinal/dados/
@@ -37,3 +37,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Resumo das aulas teóricas (material de estudo pessoal)
+resumo_completo_*.md

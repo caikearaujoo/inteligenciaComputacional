@@ -23,7 +23,7 @@ from sklearn.metrics import (accuracy_score, balanced_accuracy_score, classifica
                              f1_score)
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(PASTA, "..", "trabalhoFinal"))
+sys.path.insert(0, os.path.join(PASTA, "..", "..", "trabalhoFinal"))
 from modelo import MLP                                       # noqa: E402
 from preprocessamento import NOMES_CLASSES, executar_pipeline  # noqa: E402
 
