@@ -15,12 +15,15 @@ do exemplo do professor) foi retirada porque nao mostrou efeito. O ReLU, que
 era o padrao antes, ficou em ultimo lugar entre as ativacoes testadas.
 
 Otimizador e agenda de taxa de aprendizado foram decididos no Desafio 3
-(desafio3/, protocolo completo e diagnostico em desafio3/desafio3.md): MUON
+(desafios/desafio3/, protocolo completo e diagnostico em desafios/desafio3/desafio3.md): MUON
 (lr 0,03) nas 2 matrizes ocultas, AdamW (lr 0,01) nos vieses e na camada de
 saida, com agenda WARMUP (5%) + COSSENO ate 0, 40 epocas, semente 0. E a receita
 vencedora, validada com 3 sementes (F1 de validacao 0,9121 +- 0,0009 contra
-0,8646 +- 0,0028 da baseline Adam 1e-3 constante). Rodar este arquivo reproduz,
-com a semente 0, o mesmo modelo que o desafio3/teste_final.py avaliou no teste.
+0,8646 +- 0,0028 da baseline Adam 1e-3 constante). O desafios/desafio3/ continua
+reproduzindo a rede 128-64 daquele desafio.
+
+Desafio 4 (melhorias.py): a mesma receita numa rede maior, 512-512-256, que
+este arquivo treina e avalia no teste uma unica vez.
 
 Detalhe de PyTorch: a rede devolve LOGITS crus na ultima camada, sem
 Softmax. O F.cross_entropy ja aplica o Softmax por dentro (de forma
@@ -51,10 +54,15 @@ from sklearn.metrics import (
 )
 from preprocessamento import NOMES_CLASSES, executar_pipeline
 
-# 57 entradas -> 128 -> 64 -> 7 saidas = 16.135 parametros treinaveis.
-# Com 406.708 exemplos de treino, sao ~25 exemplos por parametro, dentro da
-# regra pratica de ~20 discutida em aula.
-CAMADAS_OCULTAS = (128, 64)
+# Desafio 3: 57 -> 128 -> 64 -> 7 = 16.135 parametros (~25 exemplos por
+# parametro). Continua sendo o padrao da classe MLP para que os scripts do
+# desafios/desafio3/ reproduzam exatamente o que foi apresentado.
+CAMADAS_DESAFIO3 = (128, 64)
+# Desafio 4 (melhorias.py, experimento de capacidade): 57 -> 512 -> 512 -> 256
+# -> 7 = 425.479 parametros (~1 exemplo por parametro). Fere a regra pratica de
+# ~20, mas a VALIDACAO mostrou que generaliza: F1 0,951 +- 0,001 (3 sementes)
+# contra 0,912 +- 0,001 da 128-64. Pesos por classe foram testados e pioraram.
+CAMADAS_OCULTAS = (512, 512, 256)
 # 40 epocas = 31.800 passos: o orcamento fixo do protocolo do Desafio 3.
 EPOCAS = 40
 ESCALA_ULTIMA = 1.0     # 0.5 era o ajuste do exemplo do professor; sem efeito medido
@@ -93,7 +101,7 @@ class MLP(nn.Module):
     MLP: Linear -> ativacao -> ... -> Linear (logits).
     """
 
-    def __init__(self, d_entrada, n_classes, camadas_ocultas=CAMADAS_OCULTAS,
+    def __init__(self, d_entrada, n_classes, camadas_ocultas=CAMADAS_DESAFIO3,
                  ativ=ativacao, init=inicializar):
         # ativ e init podem ser trocados nos experimentos. init=None deixa a
         # inicializacao padrao do PyTorch; camadas_ocultas=() da um modelo
@@ -124,6 +132,33 @@ def prever(modelo, X):
     modelo.eval()
     with torch.no_grad():
         return modelo(X).argmax(dim=1).numpy()
+
+
+def usar_muon_float32():
+    """
+    O torch.optim.Muon faz a ortogonalizacao (iteracao de Newton-Schulz) em
+    bfloat16. Em GPU isso e rapido, mas em CPU o bfloat16 nao tem aceleracao e
+    o passo do Muon vira o gargalo: medido aqui, ~0,7 s por passo na rede
+    512-256, contra ~6 ms do resto do passo. Esta funcao troca so o tipo do
+    numero (float32, mais preciso), mantendo a mesma conta: mesmos
+    coeficientes, mesmos 5 passos. E opt-in (precisa ser chamada) para nao
+    mudar a reproducao do Desafio 3, que usou a versao original.
+    """
+    import torch.optim._muon as muon_interno
+
+    def newton_schulz_float32(grad, ns_coefficients, ns_steps, eps):
+        a, b, c = ns_coefficients
+        X = grad.float()
+        transposta = grad.size(0) > grad.size(1)
+        if transposta:
+            X = X.T
+        X = X / X.norm().clamp(min=eps)
+        for _ in range(ns_steps):
+            G = X @ X.T
+            X = torch.addmm(X, torch.addmm(G, G, G, beta=b, alpha=c), X, beta=a)
+        return X.T if transposta else X
+
+    muon_interno._zeropower_via_newtonschulz = newton_schulz_float32
 
 
 def criar_otimizadores(modelo):
@@ -249,6 +284,7 @@ def plotar_matriz_confusao(matriz, caminho_saida="matriz_confusao_teste.png"):
 
 
 def main():
+    usar_muon_float32()   # mesmo resultado, ~75x mais rapido na CPU
     torch.manual_seed(SEMENTE)
 
     X_tr, X_va, X_te, y_tr, y_va, y_te, scaler = executar_pipeline()
@@ -261,7 +297,8 @@ def main():
     y_te_t = torch.tensor(y_te, dtype=torch.long)
 
     n_classes = len(NOMES_CLASSES)
-    modelo = MLP(d_entrada=X_tr_t.shape[1], n_classes=n_classes)
+    modelo = MLP(d_entrada=X_tr_t.shape[1], n_classes=n_classes,
+                 camadas_ocultas=CAMADAS_OCULTAS)
 
     total_parametros = sum(p.numel() for p in modelo.parameters())
     camadas = " -> ".join(str(c) for c in CAMADAS_OCULTAS)
@@ -275,6 +312,10 @@ def main():
     avaliar(modelo, X_va_t, y_va_t, "validacao")
     _predito_teste, matriz_teste = avaliar(modelo, X_te_t, y_te_t, "teste (olhado so agora)")
     plotar_matriz_confusao(matriz_teste)
+
+    # pesos da melhor epoca, para a analise de erros e a demonstracao sem retreinar
+    torch.save(modelo.state_dict(), "modelo_final.pt")
+    print("Pesos salvos em: modelo_final.pt")
 
 
 if __name__ == "__main__":

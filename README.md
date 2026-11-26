@@ -31,12 +31,13 @@ acurácia balanceada, F1 macro e recall por classe.
   (54 para 57 colunas);
 - padronização apenas das variáveis contínuas, ajustada somente no treino.
 
-**Modelo** (`trabalhoFinal/modelo.py`): rede `57 -> 128 -> 64 -> 7`, com 16.135
-parâmetros (cerca de 25 exemplos de treino por parâmetro), ativação tanh nas
-camadas ocultas e logits na saída (o `CrossEntropyLoss` já aplica o Softmax por
-dentro). Treinada com a **receita vencedora do Desafio 3** (Muon nas matrizes ocultas e AdamW nos
-vieses e na saída, agenda warmup + cosseno, 40 épocas); a melhor época é escolhida pela
-validação.
+**Modelo** (`trabalhoFinal/modelo.py`): rede `57 -> 512 -> 512 -> 256 -> 7`, com
+425.479 parâmetros, ativação tanh nas camadas ocultas e logits na saída (o
+`CrossEntropyLoss` já aplica o Softmax por dentro). Treinada com a **receita
+vencedora do Desafio 3** (Muon nas matrizes ocultas e AdamW nos vieses e na saída,
+agenda warmup + cosseno, 40 épocas); a melhor época é escolhida pela validação.
+Até o Desafio 3 a rede era `57 -> 128 -> 64 -> 7` (16.135 parâmetros); o aumento
+veio do Desafio 4, descrito abaixo.
 
 **Experimentos** (`trabalhoFinal/experimentos.py`): a ativação, a inicialização
 e o `phi` foram escolhidos por medição, sempre na validação e com 3 sementes
@@ -47,11 +48,33 @@ Entre as ativações testadas, tanh ficou à frente de GELU e ReLU (diferenças 
 MLP nenhuma variante se distinguiu do "sem phi"; num modelo linear ele ajudou
 um pouco, quase tudo pelo aspecto em seno/cosseno.
 
+**Desafio 4: melhorias e diagnóstico** (`trabalhoFinal/melhorias.py`, tudo na
+validação):
+- **Sanidade.** A perda inicial é 2,33, perto de ln 7 = 1,95 (chute uniforme).
+  Com os rótulos embaralhados, o F1 cai para 0,13. A rede decora 256 exemplos
+  até 100% de acerto. Ou seja, o treino funciona e aprende a relação real.
+- **Referências.** Linear 0,53, árvore 0,89, KNN 0,87 e Random Forest 0,912. A
+  rede 128-64 empatava com a Random Forest.
+- **Capacidade.** A 128-64 tinha F1 de treino (0,929) quase igual ao de
+  validação (0,912): sinal de rede pequena demais, não de decoreba. Aumentando,
+  o F1 de validação foi 0,937 (256-128), 0,946 (512-256), 0,948 (1024-512) e
+  **0,952 (512-512-256)**, com retornos decrescentes e vantagem para mais
+  profundidade em vez de mais largura. A 512-512-256 confirmou com 3 sementes:
+  0,951 ± 0,001, contra 0,912 ± 0,001. Ela tem cerca de 1 exemplo de treino
+  por parâmetro, abaixo da regra prática de ~20, mas a validação mostrou que
+  generaliza (distância treino-validação de 0,042).
+- **Pesos por classe na perda** (raiz e balanceado): o recall do Aspen sobe,
+  mas o F1 total cai (0,950 e 0,942). Não foram usados.
+- **Análise de erros** (`trabalhoFinal/analise_erros.py`): as maiores confusões
+  são entre espécies vizinhas no terreno (Spruce/Fir com Lodgepole, Aspen com
+  Lodgepole, Douglas-fir com Ponderosa). A rede maior reduz os erros no teste
+  de 4.934 para 2.466 e melhora todas as classes, principalmente o Aspen.
+
 **Resultado (teste, medido uma única vez, com a configuração escolhida):**
-94,4% de acurácia, 90,1% de acurácia balanceada e F1 macro de 0,910, contra
-48,8% de quem chuta a classe majoritária e 91,3% / F1 0,869 da baseline
-(Adam 1e-3, lr constante, mesmo orçamento). A classe mais difícil é Aspen
-(recall de 0,80).
+97,2% de acurácia, 94,6% de acurácia balanceada e F1 macro de **0,951**, contra
+48,8% de quem chuta a classe majoritária, F1 0,910 da rede do Desafio 3
+(128-64) e F1 0,869 da baseline (Adam 1e-3, lr constante, 128-64). A classe
+mais difícil continua sendo Aspen (recall de 0,91, antes 0,80).
 
 **Como rodar:**
 
@@ -59,8 +82,10 @@ um pouco, quase tudo pelo aspecto em seno/cosseno.
 cd trabalhoFinal
 py -m pip install -r requirements.txt
 py preprocessamento.py     # prepara os dados e mostra os formatos
-py modelo.py               # treina (~8 min), avalia e salva matriz_confusao_teste.png
+py modelo.py               # treina (~27 min na CPU), avalia, salva matriz_confusao_teste.png e modelo_final.pt
+py analise_erros.py        # confusões, exemplos de erros e comparação com a 128-64
 py -u experimentos.py phi ativacao confirmacao   # reproduz os experimentos de phi e ativação
+py -u melhorias.py sanidade referencias capacidade pesos   # reproduz o Desafio 4 (várias horas)
 ```
 
 O dataset é baixado automaticamente na primeira execução.
@@ -105,7 +130,7 @@ efetivo, registrados a cada 25 passos. Comparamos SGD (com e sem Nesterov), Adam
 AdamW e Muon (obrigatório) com 4 agendas (constante, cosseno, warmup + cosseno e
 WSD), no protocolo do enunciado: lr ajustado por otimizador, orçamento fixo de
 31.800 passos, confirmação com 3 sementes e teste usado uma única vez
-(`desafio3/`). A vencedora é o **Muon (lr 0,03 nas matrizes ocultas, AdamW 0,01 no
+(`desafios/desafio3/`). A vencedora é o **Muon (lr 0,03 nas matrizes ocultas, AdamW 0,01 no
 resto) com agenda warmup + cosseno**: F1 macro de validação 0,9121 ± 0,0009
 contra 0,8646 ± 0,0028 da baseline (Adam 1e-3, constante), e no teste 0,9104
 contra 0,8689. O ganho de +0,0475 se decompõe em lr maior com agenda que decai
@@ -113,21 +138,24 @@ contra 0,8689. O ganho de +0,0475 se decompõe em lr maior com agenda que decai
 +0,017 (3 sementes, ainda cerca de 9 vezes o desvio entre sementes). Nos sinais, o passo do Muon é proporcional ao lr e à forma da
 matriz (variação de 1 a 2%, contra 29 a 41% do SGD), e a execução instável (SGD
 com lr 3,0) mostra "passo grande demais". O modelo final do projeto
-(`trabalhoFinal/modelo.py`) usa essa receita. Cada linha de `desafio3/experimentos.csv`
-traz, na coluna `comando`, o comando exato que a reproduz (rodar de dentro de `desafio3/`),
-e os sinais de cada execução estão em `desafio3/logs/`.
+(`trabalhoFinal/modelo.py`) usa essa receita. Cada linha de `desafios/desafio3/experimentos.csv`
+traz, na coluna `comando`, o comando exato que a reproduz (rodar de dentro de `desafios/desafio3/`),
+e os sinais de cada execução estão em `desafios/desafio3/logs/`.
 
 ---
 
 ## Estrutura do repositório
 
 - `trabalhoFinal/`: pipeline de dados (`preprocessamento.py`), rede neural
-  (`modelo.py`), experimentos (`experimentos.py`), dependências
-  (`requirements.txt`), descrição do tema (`tema.txt`) e a matriz de confusão
-  do último treino.
+  (`modelo.py`), experimentos (`experimentos.py`), melhorias do Desafio 4
+  (`melhorias.py`, resultados em `resultados_melhorias.csv` e curvas por época
+  em `historicos_melhorias/`), análise de erros (`analise_erros.py`),
+  dependências (`requirements.txt`), descrição do tema (`tema.txt`), a matriz
+  de confusão e os pesos (`modelo_final.pt`) do último treino.
 - `desafios/desafio01/`: submissão do Desafio 1.
 - `desafios/desafio2/`: submissão do Desafio 2, o harness do professor e o slide.
-- `desafio3/`: Desafio 3 (`treino.py` configurável, `experimentos.csv`, `logs/`,
+- `desafios/desafio3/`: Desafio 3 (`treino.py` configurável, `experimentos.csv`, `logs/`,
   `painel.pdf` e a apresentação em `slide.pdf`, gerada por `slide_html.py`).
-  O `treino.py` importa a rede e o pipeline de `trabalhoFinal/`, então as duas
-  pastas precisam estar juntas.
+  O `treino.py` e o `teste_final.py` importam a rede e o pipeline de
+  `trabalhoFinal/` pelo caminho `../../trabalhoFinal`, então essa estrutura de
+  pastas precisa ser mantida.

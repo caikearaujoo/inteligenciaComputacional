@@ -1,0 +1,355 @@
+{
+ "matriz_final": [
+  [
+   30840,
+   849,
+   0,
+   0,
+   12,
+   2,
+   73
+  ],
+  [
+   804,
+   41530,
+   41,
+   0,
+   74,
+   30,
+   16
+  ],
+  [
+   0,
+   52,
+   5209,
+   20,
+   10,
+   72,
+   0
+  ],
+  [
+   0,
+   0,
+   40,
+   361,
+   0,
+   11,
+   0
+  ],
+  [
+   20,
+   99,
+   5,
+   0,
+   1294,
+   6,
+   0
+  ],
+  [
+   1,
+   34,
+   88,
+   11,
+   3,
+   2468,
+   0
+  ],
+  [
+   77,
+   16,
+   0,
+   0,
+   0,
+   0,
+   2984
+  ]
+ ],
+ "matriz_128_64": [
+  [
+   29823,
+   1804,
+   0,
+   0,
+   15,
+   9,
+   125
+  ],
+  [
+   1529,
+   40684,
+   84,
+   0,
+   108,
+   63,
+   27
+  ],
+  [
+   2,
+   93,
+   5069,
+   29,
+   11,
+   159,
+   0
+  ],
+  [
+   0,
+   0,
+   57,
+   338,
+   0,
+   17,
+   0
+  ],
+  [
+   28,
+   244,
+   17,
+   0,
+   1128,
+   7,
+   0
+  ],
+  [
+   4,
+   88,
+   222,
+   14,
+   4,
+   2273,
+   0
+  ],
+  [
+   154,
+   20,
+   0,
+   0,
+   0,
+   0,
+   2903
+  ]
+ ],
+ "maiores_confusoes": [
+  [
+   849,
+   "Spruce/Fir",
+   "Lodgepole Pine",
+   0.0267
+  ],
+  [
+   804,
+   "Lodgepole Pine",
+   "Spruce/Fir",
+   0.0189
+  ],
+  [
+   99,
+   "Aspen",
+   "Lodgepole Pine",
+   0.0695
+  ],
+  [
+   88,
+   "Douglas-fir",
+   "Ponderosa Pine",
+   0.0338
+  ],
+  [
+   77,
+   "Krummholz",
+   "Spruce/Fir",
+   0.025
+  ],
+  [
+   74,
+   "Lodgepole Pine",
+   "Aspen",
+   0.0017
+  ]
+ ],
+ "exemplos": {
+  "acerto_confiante": [
+   {
+    "real": "Spruce/Fir",
+    "predito": "Spruce/Fir",
+    "top3": [
+     [
+      "Spruce/Fir",
+      0.999
+     ],
+     [
+      "Lodgepole Pine",
+      0.001
+     ],
+     [
+      "Krummholz",
+      0.0
+     ]
+    ],
+    "terreno": {
+     "Elevation": 3235.0,
+     "Slope": 7.0,
+     "Horizontal_Distance_To_Hydrology": 210.0,
+     "Horizontal_Distance_To_Roadways": 4652.0
+    },
+    "solo": "Soil_Type_37"
+   },
+   {
+    "real": "Ponderosa Pine",
+    "predito": "Ponderosa Pine",
+    "top3": [
+     [
+      "Ponderosa Pine",
+      1.0
+     ],
+     [
+      "Douglas-fir",
+      0.0
+     ],
+     [
+      "Cottonwood/Willow",
+      0.0
+     ]
+    ],
+    "terreno": {
+     "Elevation": 2209.0,
+     "Slope": 32.0,
+     "Horizontal_Distance_To_Hydrology": 218.0,
+     "Horizontal_Distance_To_Roadways": 781.0
+    },
+    "solo": "Soil_Type_9"
+   }
+  ],
+  "acerto_aspen": [
+   {
+    "real": "Aspen",
+    "predito": "Aspen",
+    "top3": [
+     [
+      "Aspen",
+      1.0
+     ],
+     [
+      "Lodgepole Pine",
+      0.0
+     ],
+     [
+      "Cottonwood/Willow",
+      0.0
+     ]
+    ],
+    "terreno": {
+     "Elevation": 2701.0,
+     "Slope": 31.0,
+     "Horizontal_Distance_To_Hydrology": 90.0,
+     "Horizontal_Distance_To_Roadways": 120.0
+    },
+    "solo": "Soil_Type_29"
+   }
+  ],
+  "erro_confiante": [
+   {
+    "real": "Lodgepole Pine",
+    "predito": "Spruce/Fir",
+    "top3": [
+     [
+      "Spruce/Fir",
+      1.0
+     ],
+     [
+      "Lodgepole Pine",
+      0.0
+     ],
+     [
+      "Krummholz",
+      0.0
+     ]
+    ],
+    "terreno": {
+     "Elevation": 3262.0,
+     "Slope": 5.0,
+     "Horizontal_Distance_To_Hydrology": 295.0,
+     "Horizontal_Distance_To_Roadways": 2100.0
+    },
+    "solo": "Soil_Type_31"
+   },
+   {
+    "real": "Ponderosa Pine",
+    "predito": "Lodgepole Pine",
+    "top3": [
+     [
+      "Lodgepole Pine",
+      1.0
+     ],
+     [
+      "Ponderosa Pine",
+      0.0
+     ],
+     [
+      "Aspen",
+      0.0
+     ]
+    ],
+    "terreno": {
+     "Elevation": 2553.0,
+     "Slope": 19.0,
+     "Horizontal_Distance_To_Hydrology": 384.0,
+     "Horizontal_Distance_To_Roadways": 990.0
+    },
+    "solo": "Soil_Type_32"
+   },
+   {
+    "real": "Lodgepole Pine",
+    "predito": "Spruce/Fir",
+    "top3": [
+     [
+      "Spruce/Fir",
+      1.0
+     ],
+     [
+      "Lodgepole Pine",
+      0.0
+     ],
+     [
+      "Aspen",
+      0.0
+     ]
+    ],
+    "terreno": {
+     "Elevation": 2884.0,
+     "Slope": 11.0,
+     "Horizontal_Distance_To_Hydrology": 510.0,
+     "Horizontal_Distance_To_Roadways": 2673.0
+    },
+    "solo": "Soil_Type_30"
+   }
+  ],
+  "em_duvida": [
+   {
+    "real": "Lodgepole Pine",
+    "predito": "Spruce/Fir",
+    "top3": [
+     [
+      "Spruce/Fir",
+      0.338
+     ],
+     [
+      "Lodgepole Pine",
+      0.332
+     ],
+     [
+      "Aspen",
+      0.33
+     ]
+    ],
+    "terreno": {
+     "Elevation": 2785.0,
+     "Slope": 4.0,
+     "Horizontal_Distance_To_Hydrology": 0.0,
+     "Horizontal_Distance_To_Roadways": 2488.0
+    },
+    "solo": "Soil_Type_22"
+   }
+  ]
+ }
+}
