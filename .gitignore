@@ -40,3 +40,6 @@ venv/
 
 # Resumo das aulas teóricas (material de estudo pessoal)
 resumo_completo_*.md
+
+# Roteiro de falas da apresentação final (material de estudo)
+trabalhoFinal/falas_apresentacao.md
